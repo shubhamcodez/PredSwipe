@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" width="256" height="256"><title>TRENDING</title><desc>Trending and Random multi-category spark emblem for PredSwipe prediction markets</desc>
+  <defs>
+    <linearGradient id="trBg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="trBolt" x1="36" y1="20" x2="92" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="108" height="108" rx="28" fill="url(#trBg)" stroke="url(#trBolt)" stroke-width="3.5"/>
+  <path d="M70 22L36 68H62L56 106L92 58H66L70 22Z" fill="url(#trBolt)"/>
+</svg>

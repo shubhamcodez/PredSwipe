@@ -1,157 +1,1004 @@
-/* Additional component-specific styles */
-.login-container {
+/* ============================================================================
+   PredSwipe — Serious Institutional Tinder-Style Swipe-to-Trade Design System
+   ============================================================================ */
+
+.ps-app {
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+/* --- Minimal Institutional Top Bar --- */
+.ps-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: rgba(9, 9, 11, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.ps-header-row {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 58px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ps-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.ps-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #09090b;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.login-form {
-  width: 100%;
-  max-width: 400px;
-}
-
-.logo {
-  font-size: 3rem;
   font-weight: 800;
-  margin-bottom: 10px;
-  background: linear-gradient(45deg, #ff6b6b, #ee5a24);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-size: 14px;
+  letter-spacing: -0.04em;
 }
 
-.tagline {
-  text-align: center;
-  color: #636e72;
-  margin-bottom: 40px;
-  font-size: 1.1rem;
+.ps-brand-title {
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
 }
 
-.swipe-container {
-  position: relative;
-  min-height: 100vh;
+.ps-brand-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+}
+
+/* Center Segmented Navigation (Desktop) */
+.ps-desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+}
+
+@media (min-width: 900px) {
+  .ps-desktop-nav {
+    display: inline-flex;
+  }
+}
+
+.ps-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.ps-nav-btn:hover {
+  color: var(--text-primary);
+}
+
+.ps-nav-btn.active {
+  background: #222227;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ps-nav-count {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.ps-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-balance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+  transition: border-color 0.14s ease;
+}
+
+.ps-balance-pill:hover {
+  border-color: var(--border-strong);
+}
+
+.ps-mode-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.ps-mode-dot.live {
+  background: var(--yes);
+}
+
+.ps-mode-dot.oauth {
+  background: #3b82f6;
+}
+
+.ps-mode-dot.paper {
+  background: #a1a1aa;
+}
+
+.ps-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.ps-icon-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+  background: #18181d;
+}
+
+.ps-connect-cta {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fafafa;
+  color: #09090b;
+  transition: opacity 0.14s ease, transform 0.12s ease;
+}
+
+.ps-connect-cta:hover {
+  opacity: 0.92;
+}
+
+.ps-connect-cta.connected {
+  background: #141418;
+  color: var(--text-primary);
+  border: 1px solid var(--yes-border);
+}
+
+/* --- Main Content Container --- */
+.ps-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 16px calc(84px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
 }
 
-.prediction-stack {
+@media (min-width: 900px) {
+  .ps-main {
+    padding: 18px 24px 32px;
+  }
+}
+
+/* ============================================================================
+   TINDER SWIPE-TO-TRADE STAGE (Single Centered Deck — Zero Sidebar Clutter)
+   ============================================================================ */
+
+.ps-swipe-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 14px;
+}
+
+/* Clean Top Category Filter Strip */
+.ps-filter-bar {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-category-rail {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.ps-category-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.ps-cat-pill {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+  transition: all 0.14s ease;
+}
+
+.ps-cat-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.ps-cat-pill.active {
+  background: #fafafa;
+  color: #09090b;
+  border-color: #fafafa;
+  font-weight: 600;
+}
+
+.ps-cat-pill img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* Physical 3-Card Tinder Stack */
+.ps-tinder-stage {
+  width: 100%;
+  max-width: 428px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.ps-card-stack {
   position: relative;
   width: 100%;
-  max-width: 400px;
-  height: 500px;
-}
-
-.prediction-card.swiping {
-  transition: transform 0.3s ease;
-}
-
-.prediction-card.swipe-left {
-  transform: translateX(-100vw) rotate(-30deg);
-}
-
-.prediction-card.swipe-right {
-  transform: translateX(100vw) rotate(30deg);
-}
-
-.swipe-indicators {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 10;
-}
-
-.swipe-indicator {
-  font-size: 4rem;
-  font-weight: 900;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.swipe-indicator.show {
-  opacity: 0.8;
-}
-
-.swipe-indicator.yes {
-  color: #00b894;
-}
-
-.swipe-indicator.no {
-  color: #e17055;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: #636e72;
-}
-
-.empty-state h2 {
-  font-size: 2rem;
-  margin-bottom: 20px;
-  color: #2d3436;
-}
-
-.empty-state p {
-  font-size: 1.1rem;
-  margin-bottom: 30px;
-}
-
-.loading {
+  min-height: 468px;
   display: flex;
+  align-items: stretch;
   justify-content: center;
-  align-items: center;
-  height: 200px;
-  font-size: 1.2rem;
-  color: #636e72;
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #667eea;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-right: 15px;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  perspective: 1200px;
+  margin-bottom: 20px;
 }
 
 @media (max-width: 480px) {
-  .container {
-    padding: 15px;
+  .ps-card-stack {
+    min-height: 436px;
+    margin-bottom: 16px;
   }
-  
-  .title {
-    font-size: 2rem;
+}
+
+.ps-swipe-card-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.ps-swipe-card {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #17171b 0%, #111114 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-card);
+  padding: 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  transform-origin: 50% 92%;
+  overflow: hidden;
+}
+
+.ps-swipe-card:active {
+  cursor: grabbing;
+}
+
+/* Tinder Rubber-Stamp Overlays */
+.ps-stamp {
+  position: absolute;
+  top: 26px;
+  z-index: 20;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+  background: rgba(9, 9, 11, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.ps-stamp.yes {
+  left: 22px;
+  color: var(--yes);
+  border: 3px solid var(--yes);
+  transform: rotate(-13deg);
+}
+
+.ps-stamp.no {
+  right: 22px;
+  color: var(--no);
+  border: 3px solid var(--no);
+  transform: rotate(13deg);
+}
+
+/* Card Top Metadata Row */
+.ps-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ps-sector-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.ps-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-hairline);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Card Crest / Matchup Stage */
+.ps-crest-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #0d0d10;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ps-crest-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 84px;
+}
+
+.ps-crest-orb {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: #16161b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ps-crest-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ps-vs-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Editorial Question Headline */
+.ps-card-headline {
+  font-size: clamp(1.22rem, 2.2vw, 1.42rem);
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.ps-card-subtitle {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Minimalist Probability Trend Strip */
+.ps-prob-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Swipe Payoff Preview Tiles Inside Card */
+.ps-payoff-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ps-payoff-tile {
+  padding: 12px 13px;
+  border-radius: 14px;
+  text-align: left;
+  background: #151519;
+  border: 1px solid var(--border-hairline);
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+}
+
+.ps-payoff-tile:hover {
+  transform: translateY(-1px);
+}
+
+.ps-payoff-tile.no:hover {
+  border-color: var(--no-border);
+  background: rgba(255, 59, 48, 0.06);
+}
+
+.ps-payoff-tile.yes:hover {
+  border-color: var(--yes-border);
+  background: rgba(0, 200, 5, 0.06);
+}
+
+.ps-card-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+/* --- Inline Stake Pill Selector --- */
+.ps-stake-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 14px;
+}
+
+.ps-stake-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+
+.ps-stake-pill:hover {
+  color: var(--text-primary);
+}
+
+.ps-stake-pill.active {
+  background: #fafafa;
+  color: #09090b;
+}
+
+/* --- Classic Tinder Circular Control Dock --- */
+.ps-tinder-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.ps-dock-btn-sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #141418;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.ps-dock-btn-sm:hover:not(:disabled) {
+  transform: scale(1.06);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: #1c1c22;
+}
+
+.ps-dock-btn-sm:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.ps-dock-btn-lg {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #141418;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2), background 0.15s ease, border-color 0.15s ease;
+}
+
+.ps-dock-btn-lg.no {
+  border: 1.5px solid rgba(255, 59, 48, 0.38);
+  color: var(--no);
+}
+
+.ps-dock-btn-lg.no:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: var(--no);
+  border-color: var(--no);
+  color: #ffffff;
+}
+
+.ps-dock-btn-lg.yes {
+  border: 1.5px solid rgba(0, 200, 5, 0.4);
+  color: var(--yes);
+}
+
+.ps-dock-btn-lg.yes:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: var(--yes);
+  border-color: var(--yes);
+  color: #041205;
+}
+
+.ps-hotkey-hint {
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .ps-hotkey-hint {
+    display: none;
   }
-  
-  .prediction-question {
-    font-size: 1.5rem;
+}
+
+/* ============================================================================
+   Panels, Modals, Orderbook Sheet, Sectors, Portfolio & API Studio
+   ============================================================================ */
+
+.ps-panel {
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.ps-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ps-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ps-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 10px;
+  background: #0d0d10;
+  border: 1px solid var(--border-hairline);
+}
+
+.ps-segmented button {
+  min-height: 32px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+
+.ps-segmented button.active {
+  background: #232329;
+  color: var(--text-primary);
+}
+
+.ps-depth-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 8px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ps-depth-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.ps-depth-fill.yes {
+  background: rgba(0, 200, 5, 0.14);
+}
+
+.ps-depth-fill.no {
+  background: rgba(255, 59, 48, 0.14);
+}
+
+/* --- Mobile Bottom Navigation Bar (`< 900px`) --- */
+.ps-mobile-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(9, 9, 11, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (min-width: 900px) {
+  .ps-mobile-tabbar {
+    display: none;
   }
-  
-  .category-grid {
-    grid-template-columns: repeat(2, 1fr);
+}
+
+.ps-mobile-tab {
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ps-mobile-tab.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* --- Modal Backdrop & Card --- */
+.ps-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.ps-modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: 20px;
+  background: #121215;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-modal);
+  padding: 22px;
+}
+
+/* --- Sector Directory Grid --- */
+.ps-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 12px;
+}
+
+.ps-cat-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #121215;
+  border: 1px solid var(--border-hairline);
+  padding: 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 176px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ps-cat-tile:hover {
+  border-color: var(--border-strong);
+  background: #16161a;
+}
+
+/* --- Institutional Execution Toast --- */
+.ps-toast-stack {
+  position: fixed;
+  right: 16px;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .ps-toast-stack {
+    bottom: 22px;
+    right: 22px;
   }
-  
-  .swipe-controls {
-    gap: 15px;
+}
+
+.ps-toast {
+  pointer-events: auto;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #16161a;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ps-toast.success {
+  border-color: rgba(0, 200, 5, 0.4);
+}
+
+.ps-toast.error {
+  border-color: rgba(255, 59, 48, 0.45);
+}
+
+/* --- Generic Inputs & Buttons --- */
+.ps-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #0d0d10;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.ps-input:focus {
+  border-color: #fafafa;
+}
+
+.ps-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0d0d10;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  resize: vertical;
+  outline: none;
+}
+
+.ps-textarea:focus {
+  border-color: #fafafa;
+}
+
+.ps-btn-primary {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #09090b;
+  background: #fafafa;
+  transition: opacity 0.14s ease;
+}
+
+.ps-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.ps-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ps-btn-kalshi {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #041205;
+  background: var(--yes);
+  transition: opacity 0.14s ease;
+}
+
+.ps-btn-kalshi:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.ps-btn-secondary {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: #18181c;
+  border: 1px solid var(--border-subtle);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.ps-btn-secondary:hover:not(:disabled) {
+  background: #202026;
+  border-color: var(--border-strong);
+}
+
+.ps-dropzone {
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  background: #0d0d10;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.ps-dropzone.dragging,
+.ps-dropzone:hover {
+  border-color: #fafafa;
+  background: #141418;
+}
+
+@media (max-width: 640px) {
+  .ps-header-row {
+    padding: 0 14px;
+    height: 54px;
+    gap: 8px;
   }
-  
-  .swipe-btn {
-    width: 50px;
-    height: 50px;
-    font-size: 20px;
+
+  .ps-header-actions .ps-connect-cta {
+    display: none;
   }
 }

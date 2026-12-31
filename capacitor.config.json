@@ -1,0 +1,15 @@
+{
+  "appId": "com.predswipe.app",
+  "appName": "PredSwipe",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#06080F"
+    }
+  }
+}

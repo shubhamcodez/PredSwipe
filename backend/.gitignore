@@ -1,0 +1,4 @@
+# Encrypted local session vault artifacts (never commit keys or session ciphertext)
+.vault_key
+.vault_sessions.enc
+*.enc

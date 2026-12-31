@@ -1,26 +1,35 @@
 import requests
 import base64
+import logging
 import time
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Optional, List, Union
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 import json
 import asyncio
 import httpx
-import pandas as pd
-import numpy as np
 import os
 import csv
-from tqdm import tqdm
-from loguru import logger
 from dotenv import load_dotenv
 
 from requests.exceptions import HTTPError
 
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from cryptography.exceptions import InvalidSignature
+
+try:
+    from tqdm import tqdm
+except ImportError:  # pragma: no cover - optional CLI progress dependency
+    def tqdm(iterable=None, **_kwargs):  # type: ignore[misc]
+        return iterable if iterable is not None else []
+
+try:
+    from loguru import logger
+except ImportError:  # pragma: no cover - fallback to stdlib logging
+    logger = logging.getLogger("predswipe.kalshi")
 
 import websockets
 
@@ -33,34 +42,63 @@ try:
     DATABASE_AVAILABLE = True
 except ImportError:
     DATABASE_AVAILABLE = False
-    print("Warning: Database not available. Ledger logging disabled.")
 
 # Define constants
 BASE_URL = "https://api.elections.kalshi.com/trade-api/v2"
+
+KalshiPrivateKey = Union[Ed25519PrivateKey, rsa.RSAPrivateKey]
+
+
+def detect_key_algorithm(private_key: Any) -> str:
+    """Return canonical Kalshi asymmetric signing algorithm ('ed25519' or 'rsa')."""
+    if isinstance(private_key, Ed25519PrivateKey):
+        return "ed25519"
+    if isinstance(private_key, rsa.RSAPrivateKey):
+        return "rsa"
+    raise TypeError(
+        f"Unsupported private key type {type(private_key).__name__}; "
+        "expected Ed25519PrivateKey or RSAPrivateKey"
+    )
+
 
 class Environment(Enum):
     DEMO = "demo"
     PROD = "prod"
 
+
+def _coerce_environment(environment: Union["Environment", str]) -> "Environment":
+    if isinstance(environment, Environment):
+        return environment
+    if isinstance(environment, str):
+        norm = environment.strip().lower()
+        if norm == "demo":
+            return Environment.DEMO
+        if norm in ("prod", "production", "live"):
+            return Environment.PROD
+    raise ValueError(f"Invalid environment: {environment!r}")
+
+
 class KalshiBaseClient:
-    """Base client class for interacting with the Kalshi API."""
+    """Base client class for interacting with the Kalshi API (Ed25519 + RSA-PSS)."""
     def __init__(
         self,
         key_id: str,
-        private_key: rsa.RSAPrivateKey,
-        environment: Environment = Environment.DEMO,
+        private_key: KalshiPrivateKey,
+        environment: Union[Environment, str] = Environment.DEMO,
     ):
         """Initializes the client with the provided API key and private key.
 
         Args:
             key_id (str): Your Kalshi API key ID.
-            private_key (rsa.RSAPrivateKey): Your RSA private key.
-            environment (Environment): The API environment to use (DEMO or PROD).
+            private_key (Ed25519PrivateKey | rsa.RSAPrivateKey): Asymmetric private key.
+            environment (Environment | str): The API environment to use (DEMO or PROD).
         """
         self.key_id = key_id
         self.private_key = private_key
-        self.environment = environment
-        self.last_api_call = datetime.now()
+        self.key_algorithm = detect_key_algorithm(private_key)
+        self.environment = _coerce_environment(environment)
+        # Initialize in the past so the first request on a fresh client does not sleep 100ms
+        self.last_api_call = datetime.now() - timedelta(seconds=1)
 
         if self.environment == Environment.DEMO:
             self.HTTP_BASE_URL = "https://demo-api.kalshi.co"
@@ -76,11 +114,11 @@ class KalshiBaseClient:
         current_time_milliseconds = int(time.time() * 1000)
         timestamp_str = str(current_time_milliseconds)
 
-        # Remove query params from path
+        # Remove query params from path before signing (Kalshi Trade API v2 spec)
         path_parts = path.split('?')
 
-        msg_string = timestamp_str + method + path_parts[0]
-        signature = self.sign_pss_text(msg_string)
+        msg_string = timestamp_str + method.upper() + path_parts[0]
+        signature = self.sign_text(msg_string)
 
         headers = {
             "Content-Type": "application/json",
@@ -90,29 +128,24 @@ class KalshiBaseClient:
         }
         return headers
 
-    def sign_pss_text(self, text: str) -> str:
-        """Signs the text using RSA-PSS and returns the base64 encoded signature."""
-        message = text.encode('utf-8')
+    def sign_text(self, text: str) -> str:
+        """Signs `text` with Ed25519 (RFC 8032) or RSA-PSS SHA-256 and returns base64 signature."""
         try:
-            signature = self.private_key.sign(
-                message,
-                padding.PSS(
-                    mgf=padding.MGF1(hashes.SHA256()),
-                    salt_length=padding.PSS.DIGEST_LENGTH
-                ),
-                hashes.SHA256()
-            )
-            return base64.b64encode(signature).decode('utf-8')
+            return sign_request(self.private_key, text)
         except InvalidSignature as e:
-            raise ValueError("RSA sign PSS failed") from e
+            raise ValueError(f"{self.key_algorithm.upper()} signing failed") from e
+
+    def sign_pss_text(self, text: str) -> str:
+        """Backward-compatible alias dispatching to `sign_text` (supports Ed25519 & RSA-PSS)."""
+        return self.sign_text(text)
 
 class KalshiHttpClient(KalshiBaseClient):
     """Client for handling HTTP connections to the Kalshi API."""
     def __init__(
         self,
         key_id: str,
-        private_key: rsa.RSAPrivateKey,
-        environment: Environment = Environment.DEMO,
+        private_key: KalshiPrivateKey,
+        environment: Union[Environment, str] = Environment.DEMO,
     ):
         super().__init__(key_id, private_key, environment)
         self.host = self.HTTP_BASE_URL
@@ -146,24 +179,24 @@ class KalshiHttpClient(KalshiBaseClient):
         self.raise_if_bad_response(response)
         return response.json()
 
-    def get(self, path: str, params: Dict[str, Any] = {}) -> Any:
+    def get(self, path: str, params: Optional[Dict[str, Any]] = None) -> Any:
         """Performs an authenticated GET request to the Kalshi API."""
         self.rate_limit()
         response = requests.get(
             self.host + path,
             headers=self.request_headers("GET", path),
-            params=params
+            params=params if params is not None else {}
         )
         self.raise_if_bad_response(response)
         return response.json()
 
-    def delete(self, path: str, params: Dict[str, Any] = {}) -> Any:
+    def delete(self, path: str, params: Optional[Dict[str, Any]] = None) -> Any:
         """Performs an authenticated DELETE request to the Kalshi API."""
         self.rate_limit()
         response = requests.delete(
             self.host + path,
             headers=self.request_headers("DELETE", path),
-            params=params
+            params=params if params is not None else {}
         )
         self.raise_if_bad_response(response)
         return response.json()
@@ -257,6 +290,10 @@ class KalshiHttpClient(KalshiBaseClient):
         # Remove None values
         params = {k: v for k, v in params.items() if v is not None}
         return self.get(self.markets_url, params=params)
+
+    def get_market(self, ticker: str) -> Dict[str, Any]:
+        """Retrieves metadata and current quote fields for a single market."""
+        return self.get(f"{self.markets_url}/{ticker}")
 
     def get_market_orderbook(self, ticker: str) -> Dict[str, Any]:
         """Retrieves the orderbook for a specific market."""
@@ -403,9 +440,24 @@ class KalshiHttpClient(KalshiBaseClient):
         """Cancels an order."""
         return self.delete(f"{self.portfolio_url}/orders/{order_id}")
 
-    def get_positions(self) -> Dict[str, Any]:
-        """Retrieves current positions."""
-        return self.get(self.portfolio_url + '/positions')
+    def get_positions(
+        self,
+        limit: Optional[int] = None,
+        settlement_status: Optional[str] = None,
+        ticker: Optional[str] = None,
+        event_ticker: Optional[str] = None,
+        cursor: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Retrieves current positions with optional pagination and settlement filters."""
+        params = {
+            "limit": limit,
+            "settlement_status": settlement_status,
+            "ticker": ticker,
+            "event_ticker": event_ticker,
+            "cursor": cursor,
+        }
+        params = {k: v for k, v in params.items() if v is not None}
+        return self.get(self.portfolio_url + '/positions', params=params)
 
     def calculate_limit_price(
         self,
@@ -709,8 +761,8 @@ class KalshiWebSocketClient(KalshiBaseClient):
     def __init__(
         self,
         key_id: str,
-        private_key: rsa.RSAPrivateKey,
-        environment: Environment = Environment.DEMO,
+        private_key: KalshiPrivateKey,
+        environment: Union[Environment, str] = Environment.DEMO,
     ):
         super().__init__(key_id, private_key, environment)
         self.ws = None
@@ -1186,28 +1238,35 @@ class AsyncKalshiClient:
 
 
 # Utility functions from kalshi.py
-def sign_request(private_key, message):
-    """Sign a request using the private key."""
-    signature = private_key.sign(
-        message.encode('utf-8'),
-        padding.PSS(
-            mgf=padding.MGF1(hashes.SHA256()),
-            salt_length=padding.PSS.DIGEST_LENGTH
-        ),
-        hashes.SHA256()
-    )
+def sign_request(private_key: KalshiPrivateKey, message: str) -> str:
+    """Sign a Kalshi request message using Ed25519 (RFC 8032) or RSA-PSS SHA-256."""
+    msg_bytes = message.encode('utf-8')
+    if isinstance(private_key, Ed25519PrivateKey):
+        signature = private_key.sign(msg_bytes)
+    elif isinstance(private_key, rsa.RSAPrivateKey):
+        signature = private_key.sign(
+            msg_bytes,
+            padding.PSS(
+                mgf=padding.MGF1(hashes.SHA256()),
+                salt_length=padding.PSS.DIGEST_LENGTH
+            ),
+            hashes.SHA256()
+        )
+    else:
+        raise TypeError(
+            f"Unsupported private key type {type(private_key).__name__}; "
+            "expected Ed25519PrivateKey or RSAPrivateKey"
+        )
     return base64.b64encode(signature).decode('utf-8')
 
-def get_headers(api_key, private_key, method, path, params=None):
-    """Generate headers for API request with signature."""
+
+def get_headers(api_key: str, private_key: KalshiPrivateKey, method: str, path: str, params=None) -> Dict[str, str]:
+    """Generate headers for API request with signature (stripping query string per Kalshi v2 spec)."""
     timestamp = str(int(time.time() * 1000))
-    query_string = ""
-    if params:
-        query_string = "?" + "&".join(f"{k}={v}" for k, v in params.items())
-    full_path = path + query_string
-    msg_string = timestamp + method + full_path
+    clean_path = path.split("?")[0]
+    msg_string = timestamp + method.upper() + clean_path
     signature = sign_request(private_key, msg_string)
-    
+
     return {
         "accept": "application/json",
         "KALSHI-ACCESS-KEY": api_key,

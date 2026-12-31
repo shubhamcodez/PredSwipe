@@ -1,85 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import './Login.css';
+import React from 'react';
+import KalshiConnectModal from './KalshiConnectModal';
 
-const Login = ({ onLogin }) => {
-  const [kalshiApiKey, setKalshiApiKey] = useState('');
-  const [kalshiPrivateKey, setKalshiPrivateKey] = useState('');
-
-  useEffect(() => {
-    // Load keys from sessionStorage if they exist
-    const savedApiKey = sessionStorage.getItem('kalshiApiKey');
-    const savedPrivateKey = sessionStorage.getItem('kalshiPrivateKey');
-    
-    if (savedApiKey && savedPrivateKey) {
-      setKalshiApiKey(savedApiKey);
-      setKalshiPrivateKey(savedPrivateKey);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Store keys in sessionStorage whenever they change
-    if (kalshiApiKey) {
-      sessionStorage.setItem('kalshiApiKey', kalshiApiKey);
-    }
-    if (kalshiPrivateKey) {
-      sessionStorage.setItem('kalshiPrivateKey', kalshiPrivateKey);
-    }
-  }, [kalshiApiKey, kalshiPrivateKey]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (kalshiApiKey.trim() && kalshiPrivateKey.trim()) {
-      // Store keys in sessionStorage
-      sessionStorage.setItem('kalshiApiKey', kalshiApiKey.trim());
-      sessionStorage.setItem('kalshiPrivateKey', kalshiPrivateKey.trim());
-      
-      onLogin({ 
-        username: 'User',
-        email: 'user@predswipe.com',
-        kalshiApiKey: kalshiApiKey.trim(),
-        kalshiPrivateKey: kalshiPrivateKey.trim()
+/**
+ * Standalone `/login` route wrapper around `KalshiConnectModal` (`inline={true}`)
+ * preserving backward compatibility with `onLogin` while eliminating the legacy blocking wall.
+ */
+export default function Login({ onLogin, sessionState, onSessionUpdated, onClose, onNotify }) {
+  const handleSessionChange = (nextSession, meta) => {
+    if (onSessionUpdated) onSessionUpdated(nextSession, meta);
+    if (onLogin) {
+      onLogin({
+        username: nextSession?.user?.name || 'Trader',
+        email: nextSession?.user?.email || '',
+        kalshiApiKey: meta?.kalshiApiKey || '',
+        kalshiPrivateKey: meta?.kalshiPrivateKey || '',
+        sessionToken: nextSession?.sessionToken || '',
       });
     }
   };
 
   return (
-    <div className="login-container">
-      <div className="card login-form">
-        <div className="logo">PredSwipe</div>
-        <p className="tagline">Swipe your way through predictions</p>
-        
-        <form onSubmit={handleSubmit}>
-          <div className="input-group">
-            <label htmlFor="kalshiApiKey">Kalshi API Key</label>
-            <input
-              type="text"
-              id="kalshiApiKey"
-              value={kalshiApiKey}
-              onChange={(e) => setKalshiApiKey(e.target.value)}
-              placeholder="Enter your Kalshi API Key"
-              required
-            />
-          </div>
-          
-          <div className="input-group">
-            <label htmlFor="kalshiPrivateKey">Kalshi Private Key</label>
-            <input
-              type="text"
-              id="kalshiPrivateKey"
-              value={kalshiPrivateKey}
-              onChange={(e) => setKalshiPrivateKey(e.target.value)}
-              placeholder="Enter your Kalshi Private Key"
-              required
-            />
-          </div>
-          
-          <button type="submit" className="btn" style={{ width: '100%' }}>
-            Start Swiping
-          </button>
-        </form>
-      </div>
+    <div style={{ padding: '12px 0' }}>
+      <KalshiConnectModal
+        isOpen
+        inline
+        sessionState={sessionState}
+        onSessionUpdated={handleSessionChange}
+        onClose={onClose}
+        onNotify={onNotify}
+      />
     </div>
   );
-};
-
-export default Login;
+}

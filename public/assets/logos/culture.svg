@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" width="256" height="256"><title>CULTURE</title><desc>Culture, Entertainment and Awards emblem for PredSwipe prediction markets</desc>
+  <defs>
+    <linearGradient id="culBg" x1="14" y1="14" x2="114" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2E1065"/>
+      <stop offset="100%" stop-color="#170B2E"/>
+    </linearGradient>
+    <linearGradient id="culStar" x1="36" y1="24" x2="94" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="108" height="108" rx="28" fill="url(#culBg)" stroke="#C084FC" stroke-opacity="0.6" stroke-width="3.5"/>
+  <path d="M64 24L74.8 47.2L100 50.4L81.4 68L86.2 93L64 80.8L41.8 93L46.6 68L28 50.4L53.2 47.2L64 24Z" fill="url(#culStar)"/>
+  <circle cx="64" cy="60" r="8" fill="#FFFBEB" fill-opacity="0.45"/>
+</svg>

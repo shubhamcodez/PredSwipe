@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PredSwipe</string>
+    <string name="title_activity_main">PredSwipe</string>
+    <string name="package_name">com.predswipe.app</string>
+    <string name="custom_url_scheme">com.predswipe.app</string>
+</resources>

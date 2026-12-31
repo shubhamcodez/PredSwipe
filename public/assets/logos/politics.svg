@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" width="256" height="256"><title>POLITICS</title><desc>Global Elections and Capitol emblem for PredSwipe politics prediction markets</desc>
+  <defs>
+    <linearGradient id="polBg" x1="14" y1="14" x2="114" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="polDome" x1="36" y1="22" x2="92" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="58" fill="url(#polBg)" stroke="#60A5FA" stroke-width="3.5"/>
+  <path d="M64 20V30" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 58C40 42 50 32 64 32C78 32 88 42 88 58H40Z" fill="url(#polDome)"/>
+  <rect x="34" y="60" width="60" height="6" rx="2" fill="#E2E8F0"/>
+  <rect x="38" y="68" width="7" height="22" rx="2" fill="#CBD5E1"/>
+  <rect x="53" y="68" width="7" height="22" rx="2" fill="#CBD5E1"/>
+  <rect x="68" y="68" width="7" height="22" rx="2" fill="#CBD5E1"/>
+  <rect x="83" y="68" width="7" height="22" rx="2" fill="#CBD5E1"/>
+  <rect x="28" y="92" width="72" height="7" rx="3" fill="#F8FAFC"/>
+  <path d="M36 104H92" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+</svg>
