@@ -1,5 +1,5 @@
 # PredSwipe 
-Tinder for prediction markets - DegenMaxxing
+Swipe right to match with your prediction market bets - DegenMaxxing
 
 ## Features
 
