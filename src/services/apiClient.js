@@ -86,13 +86,15 @@ export function clearSessionToken() {
 }
 
 export function getLegacySessionKeys() {
-  if (typeof window === 'undefined') {
-    return { kalshiApiKey: '', kalshiPrivateKey: '' };
+  // Remove credentials left by older releases. Private keys belong in the
+  // backend vault, not web storage.
+  if (typeof window !== 'undefined') {
+    for (const storage of [window.sessionStorage, window.localStorage]) {
+      safeSetStorage(storage, 'kalshiApiKey', '');
+      safeSetStorage(storage, 'kalshiPrivateKey', '');
+    }
   }
-  return {
-    kalshiApiKey: (safeGetStorage(window.sessionStorage, 'kalshiApiKey') || '').trim(),
-    kalshiPrivateKey: (safeGetStorage(window.sessionStorage, 'kalshiPrivateKey') || '').trim(),
-  };
+  return { kalshiApiKey: '', kalshiPrivateKey: '' };
 }
 
 function nowHighRes() {
@@ -840,42 +842,6 @@ export async function connectKalshiKey({
     };
   }
 
-  // Legacy fallback if `/api/auth/kalshi/connect_key` is unavailable on an older backend:
-  // store in sessionStorage when both apiKey + privateKeyPem are present.
-  const inspected = inspectCredentialTextClient(credentialBlob || privateKeyPem, apiKey);
-  if (res.status === 404 && inspected.valid && inspected.apiKey && typeof window !== 'undefined') {
-    safeSetStorage(window.sessionStorage, 'kalshiApiKey', inspected.apiKey);
-    safeSetStorage(window.sessionStorage, 'kalshiPrivateKey', inspected.privateKeyPem);
-    return {
-      ok: true,
-      legacyFallback: true,
-      keyAlgorithm: inspected.keyAlgorithm,
-      session: {
-        authenticated: true,
-        sessionToken: getSessionToken() || null,
-        user: {
-          name: label || `Kalshi (${inspected.apiKey.slice(0, 8)}...)`,
-          email: '',
-          auth_provider: 'kalshi_key',
-        },
-        kalshi: {
-          connected: true,
-          connection_mode: 'trading_key',
-          direct_trading_enabled: true,
-          trading_key: {
-            configured: true,
-            api_key_masked: `${inspected.apiKey.slice(0, 8)}...`,
-            key_algorithm: inspected.keyAlgorithm,
-            env,
-            public_key_fingerprint: inspected.previewFingerprint,
-          },
-        },
-      },
-      kalshiApiKey: inspected.apiKey,
-      kalshiPrivateKey: inspected.privateKeyPem,
-    };
-  }
-
   return {
     ok: false,
     error: res.error || 'Unable to verify Kalshi credentials.',
@@ -944,7 +910,7 @@ export async function previewKalshiSignature({
   method = 'POST',
   path = '/trade-api/v2/portfolio/orders',
   timestampMs,
-  apiKey = 'a952bcbe-4d11-4f88-9b2a-1c3d5e7f9a0b',
+  apiKey = '00000000-0000-4000-8000-000000000001',
 } = {}) {
   const ts = String(timestampMs || Date.now());
   const cleanMethod = String(method || 'POST').toUpperCase();

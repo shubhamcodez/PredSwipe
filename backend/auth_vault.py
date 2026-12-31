@@ -757,9 +757,11 @@ class AuthVault:
 
         # Snapshot Kalshi credentials by normalized email so returning Google users restore seamlessly
         email = str((record.get("user") or {}).get("email") or "").strip().lower()
-        if email and (record.get("trading_key") or record.get("kalshi_oauth")):
+        if (email and (record.get("user") or {}).get("verified_oauth") is True
+                and (record.get("trading_key") or record.get("kalshi_oauth"))):
             profile_bundle = {
                 "email": email,
+                "owner_id": (record.get("user") or {}).get("id"),
                 "trading_key": record.get("trading_key"),
                 "kalshi_oauth": record.get("kalshi_oauth"),
                 "updated_at": record["updated_at"],
@@ -889,17 +891,23 @@ class AuthVault:
                 record = self._default_session_record(self._new_session_token())
 
             merged_user = dict(record.get("user") or {})
+            if (merged_user.get("verified_oauth") is True
+                    and (user.get("verified_oauth") is not True or user.get("id") != merged_user.get("id"))):
+                record = self._default_session_record(self._new_session_token())
+                merged_user = {}
             for k in ("id", "name", "email", "picture", "auth_provider", "verified_oauth"):
                 if k in user and user[k] is not None:
                     merged_user[k] = user[k]
             record["user"] = merged_user
 
             email = str(merged_user.get("email") or "").strip().lower()
-            if email and not record.get("trading_key") and not record.get("kalshi_oauth"):
+            if (email and merged_user.get("verified_oauth") is True
+                    and not record.get("trading_key") and not record.get("kalshi_oauth")):
                 prof_cipher = self._encrypted_email_profiles.get(email)
                 if prof_cipher is not None:
                     prof = self._decrypt_obj(prof_cipher)
-                    if isinstance(prof, dict):
+                    if (isinstance(prof, dict) and merged_user.get("id")
+                            and prof.get("owner_id") == merged_user["id"]):
                         if prof.get("trading_key"):
                             record["trading_key"] = prof["trading_key"]
                             restored_kalshi = True
@@ -1119,8 +1127,10 @@ class AuthVault:
                 record["kalshi_oauth"] = None
                 record["pending_generated_key"] = None
                 email = str((record.get("user") or {}).get("email") or "").strip().lower()
-                if email:
-                    self._encrypted_email_profiles.pop(email, None)
+                if email and (record.get("user") or {}).get("verified_oauth") is True:
+                    profile = self._decrypt_obj(self._encrypted_email_profiles.get(email, b""))
+                    if profile and profile.get("owner_id") == record["user"].get("id"):
+                        self._encrypted_email_profiles.pop(email, None)
                 self._put_session_unlocked(record)
             else:
                 self._encrypted_sessions.pop(session_token, None)

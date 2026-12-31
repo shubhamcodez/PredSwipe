@@ -826,7 +826,7 @@ export default function KalshiConnectModal({
             <input
               type="text"
               className="ps-input tabular-nums"
-              placeholder="e.g. a952bcbe-4d11-4f88-9b2a-1c3d5e7f9a0b"
+              placeholder="e.g. 00000000-0000-4000-8000-000000000001"
               value={wizardApiKeyUuid}
               onChange={(e) => setWizardApiKeyUuid(e.target.value)}
               aria-label="Kalshi UUID Key ID"

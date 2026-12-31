@@ -28,7 +28,7 @@
 ## 2. Easier Kalshi Connection — Three Frictionless Paths
 
 1. **Google Sign-In & Official Kalshi OAuth 2.0 (`S256` PKCE + CIMD):**
-   - **Continue with Google** (`/api/auth/google/start`, `/api/auth/google/callback`, `/api/auth/google/quick_connect`): Authenticates user identity via Google OAuth 2.0 `S256` PKCE (or 1-click local dev Google session when `GOOGLE_CLIENT_ID` is unset) and automatically restores any encrypted Kalshi credentials previously bound to that email.
+   - **Continue with Google** (`/api/auth/google/start`, `/api/auth/google/callback`, `/api/auth/google/quick_connect`): Authenticates user identity via Google OAuth 2.0 `S256` PKCE and restores credentials only for the same verified Google identity. Unverified quick-connect is disabled by default and never restores credentials.
    - **Connect Kalshi via OAuth 2.0** (`/api/auth/kalshi/oauth/start` $\rightarrow$ `https://kalshi.com/oauth/authorize`, `/.well-known/oauth-client.json`): Uses Kalshi's official RFC 8414 + Client ID Metadata Document (`CIMD`) `S256` PKCE flow—where users can click **Continue with Google** on Kalshi—to grant `read::mcp_portfolio`, `read::mcp_alerts`, and `write::mcp_alerts` alongside 1-tap `kalshi.com` trade checkout.
 2. **1-Click Vaulted `Ed25519` Keypair Wizard (`POST /api/auth/kalshi/generate_keypair`):**
    - Generates an RFC 8032 `Ed25519` keypair in `0.051 ms` p50 directly inside the encrypted `Fernet` vault. Users click **Copy Public Key & Open Kalshi Profile**, sign in to Kalshi with Google, paste the public key, and paste back **only the UUID Key ID**—zero `.key` files downloaded or formatted.

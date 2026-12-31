@@ -1,4 +1,5 @@
 import React from 'react';
+import { generateKeyPairSync } from 'node:crypto';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -294,14 +295,15 @@ describe('2. Deterministic Logo Registry & 44-Market Curated Deck Coverage', () 
 
 describe('3. Smart API Client Compatibility & Instant Key Detection', () => {
   it('auto-detects Ed25519 vs RSA-2048 PEM keys and preserves legacy + Bearer order payloads', async () => {
-    const ed25519Sample = `UUID: a952bcbe-4d11-4f88-9b2a-1c3d5e7f9a0b\n-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIL3x0r7u8m5q9w2z4x6c8v0b2n4m6k8j0h2g4f6d8s0a\n-----END PRIVATE KEY-----`;
+    const fixtureKey = '00000000-0000-4000-8000-000000000001';
+    const ed25519Pem = generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' });
+    const ed25519Sample = `UUID: ${fixtureKey}\n${ed25519Pem}`;
     const parsedEd = inspectCredentialTextClient(ed25519Sample);
     expect(parsedEd.valid).toBe(true);
     expect(parsedEd.keyAlgorithm).toBe('ed25519');
-    expect(parsedEd.apiKey).toBe('a952bcbe-4d11-4f88-9b2a-1c3d5e7f9a0b');
+    expect(parsedEd.apiKey).toBe(fixtureKey);
 
-    const rsaBody = 'MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC7'.repeat(8);
-    const rsaSample = `-----BEGIN RSA PRIVATE KEY-----\n${rsaBody}\n-----END RSA PRIVATE KEY-----`;
+    const rsaSample = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs1', format: 'pem' });
     const parsedRsa = inspectCredentialTextClient(rsaSample, 'legacy-key-id');
     expect(parsedRsa.valid).toBe(true);
     expect(parsedRsa.keyAlgorithm).toBe('rsa');

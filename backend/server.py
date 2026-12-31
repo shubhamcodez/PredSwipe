@@ -389,6 +389,8 @@ def _get_public_base_url() -> str:
 
 def _resolve_frontend_origin(payload: Optional[Dict[str, Any]] = None) -> str:
     cfg = _get_runtime_oauth_config()
+    if not _local_dev_auth_enabled():
+        return cfg["frontend_origin"]
     if isinstance(payload, dict):
         explicit = (payload.get("frontendOrigin") or "").strip().rstrip("/")
         if explicit:
@@ -397,6 +399,16 @@ def _resolve_frontend_origin(payload: Optional[Dict[str, Any]] = None) -> str:
     if req_origin and req_origin.startswith(("http://", "https://")):
         return req_origin
     return cfg["frontend_origin"] or "http://localhost:3000"
+
+
+def _local_dev_auth_enabled() -> bool:
+    # Explicit opt-in only. Do not trust forwarded headers to establish locality.
+    return (os.environ.get("PREDSWIPE_ALLOW_DEV_AUTH") == "1"
+            and request.remote_addr in {"127.0.0.1", "::1"}
+            and request.headers.get("Origin", "") in {
+                "", "http://localhost:3000", "http://127.0.0.1:3000",
+                _get_runtime_oauth_config()["frontend_origin"],
+            })
 
 
 def _build_providers_status() -> Dict[str, Any]:
@@ -411,7 +423,7 @@ def _build_providers_status() -> Dict[str, Any]:
             "configured": bool(google_client_id),
             "client_id": google_client_id,
             "authorize_url": GOOGLE_AUTH_URL,
-            "quick_connect_available": True,
+            "quick_connect_available": _local_dev_auth_enabled(),
         },
         "kalshi_oauth": {
             "configured": True,
@@ -1413,7 +1425,9 @@ def auth_providers():
 
 @app.route("/api/auth/config", methods=["POST"])
 def update_auth_config():
-    """Update runtime OAuth client IDs or public base URL without restarting backend."""
+    """Update runtime OAuth config in explicitly enabled local development only."""
+    if not _local_dev_auth_enabled():
+        return jsonify({"error": "Configure OAuth via server environment variables"}), 403
     data = request.get_json(silent=True) or {}
     updates: Dict[str, Optional[str]] = {}
     if "googleClientId" in data:
@@ -1450,6 +1464,8 @@ def google_oauth_start():
     google_client_id = cfg["google_client_id"]
 
     if not google_client_id:
+        if not _local_dev_auth_enabled():
+            return jsonify({"error": "Google OAuth is not configured"}), 503
         return (
             jsonify(
                 {
@@ -1554,7 +1570,9 @@ def google_oauth_callback():
         userinfo_resp.raise_for_status()
         profile = userinfo_resp.json()
 
-        sub = str(profile.get("sub") or profile.get("id") or secrets.token_hex(6))
+        if not profile.get("sub") or str(profile.get("email_verified", "")).lower() != "true":
+            return jsonify({"error": "Google identity is not verified"}), 401
+        sub = str(profile["sub"])
         email = str(profile.get("email") or "").strip().lower()
         name = str(profile.get("name") or email or "Google Trader").strip()
         picture = str(profile.get("picture") or "").strip()
@@ -1604,44 +1622,32 @@ def google_oauth_callback():
 
 @app.route("/api/auth/google/verify_credential", methods=["POST"])
 def google_verify_credential():
-    """Verify Google Identity Services (GIS) `credential` (`id_token`) or `accessToken`."""
+    """Verify a Google ID token issued to this app."""
     data = request.get_json(silent=True) or {}
     session_token = _extract_session_token(data)
     id_token = (data.get("credential") or data.get("idToken") or "").strip()
-    access_token = (data.get("accessToken") or "").strip()
 
-    if not id_token and not access_token:
+    if not id_token:
         return (
-            jsonify({"error": "Google credential (id_token) or accessToken is required"}),
+            jsonify({"error": "Google credential (id_token) is required"}),
             400,
         )
 
     try:
         cfg = _get_runtime_oauth_config()
-        if id_token:
-            resp = requests.get(
-                GOOGLE_TOKENINFO_URL,
-                params={"id_token": id_token},
-                timeout=10,
-            )
-            resp.raise_for_status()
-            profile = resp.json()
-            if (
-                cfg["google_client_id"]
-                and profile.get("aud")
-                and profile["aud"] != cfg["google_client_id"]
-            ):
-                return jsonify({"error": "Google credential audience mismatch"}), 401
-        else:
-            resp = requests.get(
-                GOOGLE_USERINFO_URL,
-                headers={"Authorization": f"Bearer {access_token}"},
-                timeout=10,
-            )
-            resp.raise_for_status()
-            profile = resp.json()
+        resp = requests.get(
+            GOOGLE_TOKENINFO_URL,
+            params={"id_token": id_token},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        profile = resp.json()
+        if not cfg["google_client_id"] or profile.get("aud") != cfg["google_client_id"]:
+            return jsonify({"error": "Google credential audience mismatch"}), 401
 
-        sub = str(profile.get("sub") or profile.get("id") or secrets.token_hex(6))
+        if not profile.get("sub") or str(profile.get("email_verified", "")).lower() != "true":
+            return jsonify({"error": "Google identity is not verified"}), 401
+        sub = str(profile["sub"])
         email = str(profile.get("email") or "").strip().lower()
         name = str(profile.get("name") or email or "Google Trader").strip()
         picture = str(profile.get("picture") or "").strip()
@@ -1673,14 +1679,16 @@ def google_verify_credential():
             if getattr(http_err, "response", None) is not None
             else 401
         )
-        return jsonify({"error": f"Google verification failed: {http_err}"}), status_code
+        return jsonify({"error": "Google verification failed"}), status_code
     except Exception as exc:
-        return jsonify({"error": f"Google verification error: {exc}"}), 500
+        return jsonify({"error": "Google verification error"}), 500
 
 
 @app.route("/api/auth/google/quick_connect", methods=["POST"])
 def google_quick_connect():
-    """1-click instant Google identity sign-in for local/dev onboarding + email vault restore."""
+    """Unverified local demo identity; never restores stored credentials."""
+    if not _local_dev_auth_enabled():
+        return jsonify({"error": "Developer authentication is disabled"}), 403
     data = request.get_json(silent=True) or {}
     session_token = _extract_session_token(data)
 

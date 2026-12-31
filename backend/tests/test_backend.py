@@ -245,6 +245,9 @@ class BackendServerApiTests(unittest.TestCase):
 
     def setUp(self) -> None:
         server.app.config["TESTING"] = True
+        self.dev_auth = patch.dict(os.environ, {"PREDSWIPE_ALLOW_DEV_AUTH": "1"})
+        self.dev_auth.start()
+        self.addCleanup(self.dev_auth.stop)
         server.vault = AuthVault(persist=False)
         server.api_cache.clear()
         server._update_runtime_oauth_config(
@@ -462,7 +465,7 @@ class BackendServerApiTests(unittest.TestCase):
         self.assertEqual(sent_body["time_in_force"], "GTC")
         self.assertEqual(sent_body["count"], 4)
 
-    def test_13_google_oauth_unconfigured_fallback_and_quick_connect_email_restore(self) -> None:
+    def test_13_google_oauth_unconfigured_fallback_cannot_restore_keys(self) -> None:
         # 1. Without GOOGLE_CLIENT_ID, /start signals dev_quick_connect_ready
         start_res = self.client.post("/api/auth/google/start", json={})
         self.assertEqual(start_res.status_code, 200)
@@ -482,14 +485,37 @@ class BackendServerApiTests(unittest.TestCase):
             },
         )
 
-        # 3. Sign in from a brand-new session with the same email -> Kalshi key restores automatically!
+        # 3. An unverified login claiming the same email must never restore credentials.
         qc2 = self.client.post(
             "/api/auth/google/quick_connect",
             json={"email": "alex.morgan@gmail.com", "name": "Alex Morgan"},
         ).get_json()
         self.assertNotEqual(qc2["sessionToken"], tok1)
-        self.assertTrue(qc2["restoredKalshi"])
-        self.assertTrue(qc2["session"]["kalshi"]["direct_trading_enabled"])
+        self.assertFalse(qc2["restoredKalshi"])
+        self.assertFalse(qc2["session"]["kalshi"]["direct_trading_enabled"])
+
+    def test_verified_identity_only_can_restore_vault_keys(self) -> None:
+        identity = {"id": "google_verified_owner", "email": "owner@example.com",
+                    "auth_provider": "google", "verified_oauth": True}
+        token, _, _ = server.vault.upsert_user(None, identity)
+        server.vault.bind_trading_key(token, api_key=self.api_key,
+                                      private_key_pem=self.ed_pem, env="demo")
+        _, session, restored = server.vault.upsert_user(None, {**identity,
+            "id": "google_dev_impersonator", "verified_oauth": False})
+        self.assertFalse(restored)
+        self.assertFalse(session["kalshi"]["direct_trading_enabled"])
+        _, session, restored = server.vault.upsert_user(None, {**identity,
+            "id": "google_other_verified_subject"})
+        self.assertFalse(restored)
+        self.assertFalse(session["kalshi"]["direct_trading_enabled"])
+        _, session, restored = server.vault.upsert_user(None, identity)
+        self.assertTrue(restored)
+        self.assertTrue(session["kalshi"]["direct_trading_enabled"])
+
+    def test_developer_auth_disabled_by_default(self) -> None:
+        with patch.dict(os.environ, {"PREDSWIPE_ALLOW_DEV_AUTH": "0"}):
+            self.assertEqual(self.client.post("/api/auth/google/quick_connect", json={}).status_code, 403)
+            self.assertEqual(self.client.post("/api/auth/config", json={}).status_code, 403)
 
     @patch("server.requests.get")
     @patch("server.requests.post")
@@ -523,6 +549,7 @@ class BackendServerApiTests(unittest.TestCase):
         mock_srv_get.return_value = _mock_http_response(
             {
                 "sub": "10987654321",
+                "email_verified": True,
                 "email": "trader@predswipe.io",
                 "name": "Jane Trader",
                 "picture": "https://example.com/jane.png",
@@ -556,6 +583,7 @@ class BackendServerApiTests(unittest.TestCase):
         mock_srv_get.return_value = _mock_http_response(
             {
                 "sub": "gis_sub_42",
+                "email_verified": True,
                 "aud": "gis-client.apps.googleusercontent.com",
                 "email": "gis.user@gmail.com",
                 "name": "GIS User",
@@ -914,7 +942,7 @@ class BackendServerApiTests(unittest.TestCase):
         ).get_json()
         mock_srv_post.return_value = _mock_http_response({"access_token": "gat_redir"})
         mock_srv_get.return_value = _mock_http_response(
-            {"sub": "sub_redir", "email": "redir@predswipe.io", "name": "Redir User"}
+            {"sub": "sub_redir", "email_verified": True, "email": "redir@predswipe.io", "name": "Redir User"}
         )
         g_cb = self.client.get(
             f"/api/auth/google/callback?code=c1&state={g_start['state']}"
